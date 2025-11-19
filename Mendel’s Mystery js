@@ -1,0 +1,56 @@
+const p1 = document.getElementById("p1");
+const p2 = document.getElementById("p2");
+const out = document.getElementById("output");
+
+function gametes(g) {
+  return [g[0], g[1]];
+}
+
+function normalize(g) {
+  return g.split("").sort((a, b) =>
+    a === a.toUpperCase() && b === b.toLowerCase() ? -1 : 1
+  ).join("");
+}
+
+function phenotype(g) {
+  return g.includes("A") ? "Dominant (A)" : "Recessive (a)";
+}
+
+function compute() {
+  const g1 = gametes(p1.value);
+  const g2 = gametes(p2.value);
+  let combos = [];
+
+  g1.forEach(a => g2.forEach(b => combos.push(normalize(a + b))));
+
+  const tally = {};
+  combos.forEach(c => tally[c] = (tally[c] || 0) + 1);
+
+  let table = `<table><tr><th></th>${g2.map(x => `<th>${x}</th>`).join("")}</tr>`;
+  g1.forEach(a => {
+    table += `<tr><th>${a}</th>`;
+    g2.forEach(b => table += `<td>${normalize(a + b)}</td>`);
+    table += "</tr>";
+  });
+  table += "</table>";
+
+  let list = "<div class='results'><strong>Genotype distribution:</strong><ul>";
+  Object.keys(tally).forEach(k => {
+    const pct = Math.round((tally[k] / combos.length) * 100);
+    list += `<li>${k} — ${pct}% — ${phenotype(k)}</li>`;
+  });
+  list += "</ul></div>";
+
+  out.innerHTML = table + list;
+}
+
+document.getElementById("cross").onclick = compute;
+
+document.getElementById("random").onclick = () => {
+  const g = ["AA", "Aa", "aa"];
+  p1.value = g[Math.floor(Math.random() * 3)];
+  p2.value = g[Math.floor(Math.random() * 3)];
+  compute();
+};
+
+compute();

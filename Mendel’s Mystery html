@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Mendel's Mystery (Short)</title>
+  <style>
+    :root{font-family:system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial}
+    body{display:flex;align-items:center;justify-content:center;min-height:100vh;background:#f0faf0;margin:0;padding:20px}
+    .card{width:720px;max-width:96%;background:#fff;border-radius:12px;padding:18px;box-shadow:0 8px 30px rgba(20,50,30,.08)}
+    h1{margin:0 0 8px;font-size:20px}
+    .row{display:flex;gap:12px;align-items:center;margin:10px 0}
+    select,input[type=button]{padding:8px 10px;border-radius:8px;border:1px solid #d6e8d6}
+    .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
+    .cell{min-height:60px;border:2px dashed #cfe9cf;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700}
+    .result{margin-top:12px;padding:10px;border-radius:8px;background:#f6fff6}
+    .prob{display:flex;gap:10px;flex-wrap:wrap}
+    .prob>div{padding:6px 10px;border-radius:6px;background:#e6f8e6}
+    small{color:#2b6b2b}
+    footer{margin-top:14px;font-size:13px;color:#386738}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Mendel's Mystery — Punnett Square Mini</h1>
+    <p><small>Choose parent genotypes (single gene, dominant A / recessive a). Generate offspring and see probabilities.</small></p>
+
+    <div class="row">
+      <label>Parent 1:</label>
+      <select id="p1">
+        <option value="AA">AA (homozygous dominant)</option>
+        <option value="Aa">Aa (heterozygous)</option>
+        <option value="aa">aa (homozygous recessive)</option>
+      </select>
+
+      <label>Parent 2:</label>
+      <select id="p2">
+        <option value="AA">AA</option>
+        <option value="Aa">Aa</option>
+        <option value="aa">aa</option>
+      </select>
+
+      <input type="button" id="go" value="Generate" />
+    </div>
+
+    <div class="row">
+      <div style="flex:1">
+        <div><strong>Punnett Square</strong></div>
+        <div class="grid" id="square">
+          <div class="cell" id="c00">&nbsp;</div>
+          <div class="cell" id="c01">&nbsp;</div>
+          <div class="cell" id="c10">&nbsp;</div>
+          <div class="cell" id="c11">&nbsp;</div>
+        </div>
+      </div>
+      <div style="width:220px">
+        <div><strong>Offspring</strong></div>
+        <div class="result" id="outcome">
+          <div class="prob" id="probs">--</div>
+        </div>
+      </div>
+    </div>
+
+    <footer>Tip: 'A' is dominant. 'Aa' results in the dominant phenotype.</footer>
+  </div>
+
+  <script>
+    const p1 = document.getElementById('p1');
+    const p2 = document.getElementById('p2');
+    const go = document.getElementById('go');
+    const cells = [document.getElementById('c00'),document.getElementById('c01'),document.getElementById('c10'),document.getElementById('c11')];
+    const probsEl = document.getElementById('probs');
+
+    function alleles(gen){
+      // return parent's two gametes as array
+      return gen.split('');
+    }
+
+    function sortAlleles(a){
+      // ensure uppercase first for consistent representation (A before a)
+      return a.split('').sort((x,y)=> x===y?0: x===x.toUpperCase()? -1:1).join('');
+    }
+
+    function generate(){
+      const g1 = alleles(p1.value);
+      const g2 = alleles(p2.value);
+      const combos = [];
+
+      for(let i=0;i<2;i++){
+        for(let j=0;j<2;j++){
+          const combo = sortAlleles(g1[i]+g2[j]);
+          combos.push(combo);
+        }
+      }
+
+      // fill square UI
+      cells.forEach((c,i)=>c.textContent=combos[i]);
+
+      // tally probabilities
+      const tally = {};
+      combos.forEach(c=> tally[c] = (tally[c]||0)+1);
+
+      // convert to percent and phenotype
+      probsEl.innerHTML='';
+      Object.keys(tally).sort().forEach(k=>{
+        const pct = Math.round((tally[k]/4)*100);
+        const pheno = (k.includes('A'))? 'Dominant (shows A)': 'Recessive (aa)';
+        const div = document.createElement('div');
+        div.textContent = `${k} — ${pct}% — ${pheno}`;
+        probsEl.appendChild(div);
+      });
+    }
+
+    go.addEventListener('click', generate);
+
+    // run once on load
+    generate();
+  </script>
+</body>
+</html>
